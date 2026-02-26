@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pomocna Dlon</title>
+  <title>Pomocna Dłoń</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
@@ -11,34 +11,80 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 
   <style>
-    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; user-select: none; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; user-select: none; -webkit-tap-highlight-color: transparent; }
     .animate-pulse-soft { animation: pulse-soft 2s infinite; }
     @keyframes pulse-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
     ::-webkit-scrollbar { width: 0px; background: transparent; }
     
-    /* --- STYLE DLA WYSOKIEGO KONTRASTU --- */
-    .hc-mode { background-color: #000000 !important; color: #fbbf24 !important; }
-    .hc-mode div, .hc-mode section, .hc-mode header, .hc-mode footer, .hc-mode article {
+    /* --- STYLE DLA WYSOKIEGO KONTRASTU (HC) - POPRAWIONE --- */
+    
+    /* 1. Baza: Czarne tło, Żółty tekst */
+    .hc-mode, .hc-mode body { background-color: #000000 !important; color: #fbbf24 !important; }
+    
+    /* 2. Reset wszystkich kontenerów, nagłówków, divów */
+    .hc-mode div, .hc-mode section, .hc-mode header, .hc-mode footer, .hc-mode article, .hc-mode input, .hc-mode textarea {
         background-image: none !important;
         background-color: #000000 !important;
         border-color: #fbbf24 !important;
+        box-shadow: none !important;
     }
-    .hc-mode h1, .hc-mode h2, .hc-mode p, .hc-mode span, .hc-mode div { color: #fbbf24 !important; }
-    .hc-mode .text-slate-500, .hc-mode .text-slate-600, .hc-mode .text-slate-400, .hc-mode .text-blue-100 { color: #fbbf24 !important; opacity: 1 !important; }
     
-    /* Skalowanie czcionek w trybie HC */
-    .hc-mode .text-xs { font-size: 1rem !important; line-height: 1.5rem !important; font-weight: bold !important; }
-    .hc-mode .text-sm { font-size: 1.125rem !important; line-height: 1.75rem !important; font-weight: bold !important; }
-    .hc-mode .text-base { font-size: 1.25rem !important; line-height: 1.75rem !important; }
-    .hc-mode .text-lg { font-size: 1.5rem !important; font-weight: bold !important; }
+    /* 3. Wymuszenie koloru tekstu na żółty (chyba że nadpisane niżej) */
+    .hc-mode h1, .hc-mode h2, .hc-mode p, .hc-mode span, .hc-mode label, .hc-mode div, .hc-mode ::placeholder { 
+        color: #fbbf24 !important; 
+        opacity: 1 !important;
+    }
     
-    /* Przyciski w HC */
-    .hc-mode button { border: 3px solid #fbbf24 !important; background-color: #000000 !important; color: #fbbf24 !important; box-shadow: none !important; }
-    .hc-mode button.solid { background-color: #fbbf24 !important; color: #000000 !important; } 
+    /* 4. PRZYCISKI STANDARDOWE w HC: Czarne tło + Żółta ramka + Żółty tekst */
+    .hc-mode button {
+        background-image: none !important;
+        background-color: #000000 !important;
+        color: #fbbf24 !important;
+        border: 2px solid #fbbf24 !important;
+        box-shadow: none !important;
+    }
     
-    .hc-mode .icon-audio svg { width: 40px !important; height: 40px !important; }
+    /* 5. IKONY w HC: Wymuszenie żółtego obrysu */
+    .hc-mode svg {
+        stroke: #fbbf24 !important;
+        color: #fbbf24 !important;
+    }
+
+    /* 6. WYJĄTEK: Przycisk SOS (Musi być czerwony) */
+    .hc-mode button.btn-sos {
+        background-color: #dc2626 !important; /* Czerwone tło */
+        border: 2px solid #ffffff !important; /* Biała ramka dla kontrastu */
+        color: #ffffff !important; /* Biały tekst */
+    }
+    .hc-mode button.btn-sos svg {
+        stroke: #ffffff !important; /* Biała ikona */
+    }
+
+    /* 7. WYJĄTEK: Ostrzeżenia krytyczne (Gotowanie - Czerwone) */
+    .hc-mode .critical-border {
+        border-color: #ef4444 !important;
+        color: #ef4444 !important;
+    }
+    .hc-mode .critical-border p, .hc-mode .critical-border div, .hc-mode .critical-border span {
+         color: #ef4444 !important;
+    }
+    .hc-mode .critical-border svg {
+         stroke: #ef4444 !important;
+    }
+
+    /* 8. Paski postępu i Inputy */
     .hc-mode .progress-track { border: 2px solid #fbbf24 !important; background: black !important; }
     .hc-mode .progress-fill { background-color: #fbbf24 !important; }
+    .hc-mode input, .hc-mode textarea { border: 2px solid #fbbf24 !important; }
+
+    /* 9. Powiększenie czcionek dla czytelności w HC */
+    .hc-mode .text-xs { font-size: 1rem !important; }
+    .hc-mode .text-sm { font-size: 1.15rem !important; }
+    .hc-mode .text-base { font-size: 1.3rem !important; }
+    .hc-mode .text-lg { font-size: 1.5rem !important; }
+    .hc-mode .text-xl { font-size: 1.8rem !important; font-weight: 900 !important; }
+    .hc-mode .text-2xl, .hc-mode .text-3xl { font-weight: 900 !important; letter-spacing: 1px; }
+
   </style>
 </head>
 <body>
@@ -107,9 +153,14 @@
   // --- KOMPONENTY UI ---
   const Button = ({ children, onClick, variant = 'solid', className = '', disabled=false }) => {
      let styles = "bg-slate-900 text-white";
+     let baseClass = "";
+     
      if(variant === 'outline') styles = "bg-white border-2 border-slate-200 text-slate-800";
      if(variant === 'green') styles = "bg-emerald-500 text-white shadow-emerald-200 shadow-lg border-b-4 border-emerald-600";
-     if(variant === 'red') styles = "bg-rose-600 text-white shadow-rose-200 shadow-lg border-b-4 border-rose-700";
+     if(variant === 'red') {
+         styles = "bg-rose-600 text-white shadow-rose-200 shadow-lg border-b-4 border-rose-700";
+         baseClass = "btn-sos"; // Klasa do utrzymania czerwonego koloru w HC
+     }
      if(variant === 'blue') styles = "bg-blue-100 text-blue-700";
      if(variant === 'purple') styles = "bg-purple-100 text-purple-700";
      if(variant === 'yellow') styles = "bg-amber-400 text-amber-900 shadow-md";
@@ -118,7 +169,7 @@
      if(disabled) styles = "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none border-b-0";
 
      return (
-        <button disabled={disabled} onClick={onClick} className={`rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform ${styles} ${className} solid`}>
+        <button disabled={disabled} onClick={onClick} className={`rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform ${styles} ${className} ${baseClass}`}>
            {children}
         </button>
      );
@@ -169,7 +220,6 @@
      { id: 3, name: 'Piotr Wiśniewski', status: 'warning', task: 'Śniadanie', avatar: 'P' }
   ];
 
-  // Baza zadań
   const INITIAL_TASKS = [
     { id: 1, title: 'Weź leki', time: '08:00', icon: 'Pill', done: false, steps: ['Znajdź pudełko', 'Weź 1 tabletkę', 'Popij wodą'], type: 'leki', medications: [{name: 'Acard', count: 1}, {name: 'Metformin', count: 2}], videoUrl: 'https://example.com/leki-instrukcja' },
     { id: 2, title: 'Śniadanie', time: '09:00', icon: 'Utensils', done: false, steps: ['Umyj ręce', 'Zjedz kanapkę', 'Wypij herbatę'], type: 'sniadanie', videoUrl: 'https://example.com/sniadanie-instrukcja' },
@@ -184,7 +234,6 @@
     ]},
   ];
 
-  // PRZEPISY (Rozdzielone ilości: Przepis vs Sklep)
   const RECIPES_DATA = [
         {
           id: 'r1',
@@ -193,7 +242,7 @@
           time: '15 min',
           difficulty: 'Łatwe',
           preparationTimeMinutes: 15,
-          estimatedCostPLN: 19.50, // 12 + 7.50
+          estimatedCostPLN: 19.50,
           photoFinishedDish: '🥚',
           equipment: [{ id: 'eq_pan', name: 'Patelnia', photo: '🍳', storageLocation: 'PANTRY' }],
           ingredients: [
@@ -286,18 +335,10 @@
      const [screen, setScreen] = useState('roleSelect');
      const [wardId, setWardId] = useState(null);
      const [selectedTaskId, setSelectedTaskId] = useState(null); 
-     
-     // KONFIGURACJA OPIEKUNA (DOSTĘPNOŚĆ)
-     const [config, setConfig] = useState({ 
-        showOther: true, 
-        showList: true,
-        visionLimit: false, 
-        hearingLimit: false,
-        readingLimit: false,
-        motorLimit: false
-     });
+     const [globalBought, setGlobalBought] = useState({});
+     const [homeAddress, setHomeAddress] = useState('ul. Marszałkowska 100, Warszawa');
+     const [config, setConfig] = useState({ showOther: true, showList: true, visionLimit: false, hearingLimit: false, readingLimit: false, motorLimit: false });
 
-     // Aplikowanie trybu wysokiego kontrastu do BODY
      useEffect(() => {
         const isCaregiver = screen.startsWith('caregiver');
         if (config.visionLimit && !isCaregiver) {
@@ -310,19 +351,19 @@
      const [tasks, setTasks] = useState(INITIAL_TASKS);
      const currentTask = tasks.find(t => !t.done);
 
-     // --- WSPARCIE DLA ZADAŃ ---
-     const [homeAddress] = useState('ul. Kwiatowa 15, Warszawa');
      const [postponedTasks, setPostponedTasks] = useState({});
      const [showVideo, setShowVideo] = useState(false);
      const [currentTime, setCurrentTime] = useState(Date.now());
      const [boughtItems, setBoughtItems] = useState({});
+
+     const [newTaskDraft, setNewTaskDraft] = useState({ type: '', title: '', time: '', address: '', steps: [] });
+     const [tempStep, setTempStep] = useState('');
 
      useEffect(() => {
         const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
         return () => clearInterval(interval);
      }, []);
 
-     // --- STAN MODUŁU GOTOWANIA/ZAKUPÓW ---
      const [cookState, setCookState] = useState({
         mealType: null,
         recipeId: null,
@@ -337,8 +378,9 @@
      const [cookTimerRemaining, setCookTimerRemaining] = useState(0);
      const [safetyHold, setSafetyHold] = useState({ holding: false, pct: 0 });
 
-     // --- HELPERS (DEFINIOWANE PRZED UŻYCIEM) ---
+     // --- HELPERS - DEFINIOWANE NA SAMYM POCZĄTKU ---
      
+     // FIX: Funkcja markDone zdefiniowana tutaj, aby była dostępna wszędzie
      const markDone = (id) => {
         const targetId = id || currentTask?.id;
         if(targetId) {
@@ -358,15 +400,12 @@
         return [...equipment, ...ingredients];
      }, [selectedRecipe]);
 
-     // SYNCHRONIZACJA Z ZADANIEM "ZAKUPY"
      const missingList = useMemo(() => {
         const manual = cookState.manualItems || [];
-        
-        // 1. Pobierz produkty z zadania "Zakupy" z harmonogramu (jeśli nie wykonane)
         const dailyShoppingTask = tasks.find(t => t.type === 'zakupy' && !t.done);
         const dailyItems = dailyShoppingTask 
             ? dailyShoppingTask.shoppingList.map(i => ({
-                id: `daily_${i.id}`, 
+                id: i.id, 
                 name: i.name, 
                 quantity: i.quantity, 
                 storeLabel: i.storeLabel || i.quantity, 
@@ -383,8 +422,10 @@
      }, [selectedRecipe, cookState.have, cookState.manualItems, tasks]);
 
      const totalShoppingCost = useMemo(() => {
-        return missingList.reduce((acc, item) => acc + (item.estimatedPricePLN || 0), 0);
-     }, [missingList]);
+        return missingList
+            .filter(item => !globalBought[item.id]) 
+            .reduce((acc, item) => acc + (item.estimatedPricePLN || 0), 0);
+     }, [missingList, globalBought]);
 
      // --- EFFECTS ---
      useEffect(() => {
@@ -425,10 +466,21 @@
      }, [screen, safetyHold.holding, safetyHold.pct, selectedRecipe, cookState.stepIndex]);
 
      // --- HANDLERS ---
+     
+     const startNavigation = (address) => {
+        speak(`Uruchamiam nawigację do: ${address}`);
+        const encodedDestination = encodeURIComponent(address);
+        const url = `https://www.google.com/maps/dir/?api=1&destination=${encodedDestination}&travelmode=walking`;
+        window.open(url, '_blank');
+     };
+
      const handleCheckItem = (hasItem) => {
         const item = checkItems[cookState.checkIndex];
         if(!item) return;
         const nextHave = { ...cookState.have, [item.id]: hasItem };
+        
+        if (hasItem) setGlobalBought(prev => ({ ...prev, [item.id]: true }));
+        else setGlobalBought(prev => ({ ...prev, [item.id]: false }));
         
         if(item.kind === 'equipment' && !hasItem) {
            goCook({ have: nextHave });
@@ -465,6 +517,7 @@
         if(!shoppingInputText.trim()) return;
         const newItem = { id: 'm_' + Date.now(), name: shoppingInputText, photo: '📝', quantity: 'Własne', manual: true };
         setCookState(prev => ({ ...prev, manualItems: [...prev.manualItems, newItem] }));
+        setGlobalBought(prev => ({ ...prev, [newItem.id]: false })); 
         setShoppingInputText('');
      };
 
@@ -473,13 +526,10 @@
         goCook({ shoppingChecked: next });
      };
      
-     const toggleBoughtItem = (taskId, itemId) => {
-         setBoughtItems(prev => ({
+     const toggleBoughtItem = (itemId) => {
+         setGlobalBought(prev => ({
              ...prev,
-             [taskId]: {
-                 ...(prev[taskId] || {}),
-                 [itemId]: !prev[taskId]?.[itemId]
-             }
+             [itemId]: !prev[itemId]
          }));
      };
 
@@ -495,6 +545,32 @@
          setShowVideo(true);
          speak('Odtwarzam film instruktażowy');
      };
+
+     const handleSaveNewTask = () => {
+        if(!newTaskDraft.title || !newTaskDraft.time) return;
+        const newTask = {
+            id: Date.now(),
+            title: newTaskDraft.title,
+            time: newTaskDraft.time,
+            type: newTaskDraft.type,
+            icon: newTaskDraft.type === 'spacer' ? 'MapPin' : 'Check',
+            done: false,
+            address: newTaskDraft.address,
+            steps: newTaskDraft.steps
+        };
+        setTasks(prev => [...prev, newTask].sort((a,b) => a.time.localeCompare(b.time)));
+        setScreen('taskList');
+     };
+
+     // --- STAŁE ZWROTY ---
+     const FIXED_PHRASES = [
+        { text: `Pomocy, zgubiłem się. Mieszkam przy ${homeAddress}`, icon: 'MapPin' },
+        { text: "Nie wiem gdzie jestem", icon: 'AlertTriangle' },
+        { text: "Proszę zadzwonić do mojego opiekuna", icon: 'Phone' },
+        { text: "Źle się czuję", icon: 'Pill' },
+        { text: "Potrzebuję wody", icon: 'ShowerHead' },
+        { text: "Jak dojść do przystanku?", icon: 'Grid' }
+     ];
 
      // --- RENDEROWANIE ---
 
@@ -531,7 +607,7 @@
                        </div>
                        <h2 className="text-3xl font-black text-slate-900 mb-1">{currentTask.title}</h2>
                        <p className="text-xl text-slate-500 mb-6">godzina {currentTask.time}</p>
-                       <button onClick={() => speak(currentTask.title)} className="flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-700 px-6 py-3 rounded-full mb-6 transition-colors font-bold">
+                       <button onClick={() => speak(currentTask.title)} className="flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-700 px-6 py-3 rounded-full mb-6 transition-colors font-bold icon-audio">
                           <Icon name="Volume2" size={24} /> Przeczytaj
                        </button>
                        <Button variant="green" onClick={() => markDone(currentTask.id)} className="w-full h-20 text-2xl rounded-3xl shadow-lg mb-3">
@@ -575,13 +651,36 @@
                     <span className="font-bold text-slate-700">GOTOWANIE</span>
                  </button>
                  
-                 <button onClick={() => window.open('https://gemini.google.com/', '_blank')} className="col-span-2 bg-white p-6 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-md border-2 border-purple-100 hover:border-purple-300 active:scale-95 transition-all">
+                 <button onClick={() => setScreen('talkPhrases')} className="bg-white p-4 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-sm border-2 border-transparent hover:border-blue-200 active:scale-95 transition-all">
+                    <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center"><Icon name="MessageCircle" size={32} /></div>
+                    <span className="font-bold text-slate-700">STAŁE ZWROTY</span>
+                 </button>
+
+                 <button onClick={() => window.open('https://gemini.google.com/', '_blank')} className="bg-white p-6 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-md border-2 border-purple-100 hover:border-purple-300 active:scale-95 transition-all">
                     <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center"><Icon name="Bot" size={32} /></div>
                     <div className="text-center">
-                       <div className="text-xl font-bold text-slate-800">ZAPYTAJ</div>
-                       <div className="text-sm text-slate-400">Asystent AI pomoże Ci</div>
+                       <div className="text-xl font-bold text-slate-800">ZAPYTAJ AI</div>
                     </div>
                  </button>
+              </div>
+           </div>
+        );
+     }
+     
+     if (screen === 'talkPhrases') {
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('other')}><Icon name="ChevronLeft" size={24} /></button>
+                 <h1 className="text-xl font-bold">Stałe zwroty</h1>
+              </div>
+              <div className="p-4 grid grid-cols-1 gap-3 overflow-y-auto">
+                 {FIXED_PHRASES.map((ph, i) => (
+                    <button key={i} onClick={() => speak(ph.text)} className="bg-white p-6 rounded-2xl border-2 border-indigo-50 shadow-sm flex items-center gap-4 active:scale-95 transition-all text-left">
+                       <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center flex-shrink-0"><Icon name={ph.icon} /></div>
+                       <span className="text-lg font-bold text-slate-700">{ph.text}</span>
+                    </button>
+                 ))}
               </div>
            </div>
         );
@@ -662,6 +761,7 @@
         );
      }
 
+     // --- NOWY EKRAN: PIENIĄDZE ---
      if (screen === 'cookMoney') {
          const breakdown = getMoneyBreakdown(totalShoppingCost);
          return (
@@ -708,7 +808,7 @@
 
      if (screen === 'cookShopList') {
         const recipeMissingItems = missingList.filter(i => !i.manual && !i.daily);
-        const recipeDone = recipeMissingItems.every(i => cookState.shoppingChecked[i.id]);
+        const recipeDone = recipeMissingItems.every(i => globalBought[i.id]);
 
         return (
            <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
@@ -731,9 +831,9 @@
                     <div className="text-center py-10 text-slate-400">Pusta lista zakupów.<br/>Dodaj coś lub wybierz przepis.</div>
                  ) : (
                     missingList.map(item => {
-                        const isChecked = !!cookState.shoppingChecked[item.id];
+                        const isChecked = !!globalBought[item.id];
                         return (
-                            <div key={item.id} onClick={() => handleToggleShopItem(item.id)}
+                            <div key={item.id} onClick={() => toggleBoughtItem(item.id)}
                                 className={`p-4 rounded-2xl border-2 flex items-center gap-4 transition-all cursor-pointer ${isChecked ? 'bg-emerald-50 border-emerald-200 opacity-60' : 'bg-white border-white shadow-sm'}`}>
                                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${isChecked ? 'bg-emerald-100' : 'bg-slate-100'}`}>
                                     {isChecked ? '✓' : item.photo}
@@ -772,14 +872,16 @@
          const total = selectedRecipe.steps.length;
          const progress = Math.round(((cookState.stepIndex + 1) / total) * 10);
          let warnStyle = null, warnText = null;
-         if(step.warningType === 'HOT') { warnStyle = "bg-rose-100 text-rose-800 border-rose-200"; warnText = "🔥 UWAGA: GORĄCE!"; }
-         if(step.warningType === 'ELECTRICAL') { warnStyle = "bg-amber-100 text-amber-800 border-amber-200"; warnText = "⚡ UWAGA: PRĄD!"; }
+         let isCritical = false;
+
+         if(step.warningType === 'HOT') { warnStyle = "bg-rose-100 text-rose-800 border-rose-200 critical-border"; warnText = "🔥 UWAGA: GORĄCE!"; isCritical = true; }
+         if(step.warningType === 'ELECTRICAL') { warnStyle = "bg-amber-100 text-amber-800 border-amber-200 critical-border"; warnText = "⚡ UWAGA: PRĄD!"; isCritical = true; }
          if(step.warningType === 'SHARP') { warnStyle = "bg-slate-200 text-slate-800 border-slate-300"; warnText = "🔪 UWAGA: OSTRE!"; }
-         const isCritical = step.criticalOff;
-         const headerColor = isCritical ? 'bg-rose-600' : 'bg-emerald-600';
+         const isCriticalOff = step.criticalOff;
+         const headerColor = isCriticalOff ? 'bg-rose-600' : 'bg-emerald-600';
 
          const handleNext = () => {
-             if(isCritical) setScreen('cookSafetyOff');
+             if(isCriticalOff) setScreen('cookSafetyOff');
              else if (cookState.stepIndex < total - 1) {
                  const nextStep = selectedRecipe.steps[cookState.stepIndex + 1];
                  setCookTimerRemaining(nextStep.timerSeconds || 0);
@@ -798,8 +900,8 @@
                   <button onClick={() => speak(step.instruction)} className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center shadow-lg icon-audio"><Icon name="Volume2" size={20} /></button>
                </div>
                <div className="p-4 flex-1 flex flex-col gap-4">
-                  <div className={`bg-white rounded-3xl p-6 shadow-sm flex-1 flex flex-col items-center text-center ${isCritical ? 'border-4 border-rose-400' : ''}`}>
-                     <div className={`w-full h-48 rounded-3xl flex items-center justify-center mb-6 text-9xl ${isCritical ? 'bg-rose-50' : 'bg-emerald-50'}`}>{step.photo}</div>
+                  <div className={`bg-white rounded-3xl p-6 shadow-sm flex-1 flex flex-col items-center text-center ${isCritical || isCriticalOff ? 'border-4 border-rose-400 critical-border' : ''}`}>
+                     <div className={`w-full h-48 rounded-3xl flex items-center justify-center mb-6 text-9xl ${isCritical || isCriticalOff ? 'bg-rose-50 critical-border' : 'bg-emerald-50'}`}>{step.photo}</div>
                      {warnText && <div className={`px-4 py-2 rounded-xl font-black border-2 mb-4 animate-pulse ${warnStyle}`}>{warnText}</div>}
                      <div className="flex-1 flex items-center justify-center"><div className="text-2xl font-black text-slate-800 leading-tight">{step.instruction}</div></div>
                      {cookTimerRemaining > 0 && (
@@ -811,7 +913,7 @@
                   </div>
                   <div className="grid grid-cols-2 gap-3 pt-2">
                      <Button variant="outline" className="h-20 text-xl rounded-2xl" onClick={() => { if(cookState.stepIndex > 0) goCook({ stepIndex: cookState.stepIndex - 1 }); }} disabled={cookState.stepIndex === 0}>← WSTECZ</Button>
-                     <Button variant={isCritical ? 'red' : 'green'} className="h-20 text-xl rounded-2xl" onClick={handleNext} disabled={cookTimerRemaining > 0}>{isCritical ? 'WYŁĄCZ!' : 'DALEJ →'}</Button>
+                     <Button variant={isCriticalOff ? 'red' : 'green'} className="h-20 text-xl rounded-2xl" onClick={handleNext} disabled={cookTimerRemaining > 0}>{isCriticalOff ? 'WYŁĄCZ!' : 'DALEJ →'}</Button>
                   </div>
                </div>
             </div>
@@ -854,7 +956,88 @@
         );
      }
 
-     // 4. PLAN DNIA (ZMODYFIKOWANY Z PASKIEM POSTĘPU)
+     if (screen === 'addTaskType') {
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('taskList')}><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Dodaj zadanie</h1>
+              </div>
+              <div className="p-4 flex flex-col gap-4 pt-10">
+                 <button onClick={() => { setNewTaskDraft({type: 'spacer', title: '', time: '', address: '', steps: []}); setScreen('addTaskForm'); }} 
+                    className="h-40 bg-white rounded-3xl p-6 flex flex-col items-center justify-center gap-4 shadow-lg border-2 border-indigo-100 active:scale-95 transition-all">
+                    <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600"><Icon name="MapPin" size={32} /></div>
+                    <span className="text-2xl font-bold text-slate-700">Wyjście z domu</span>
+                 </button>
+                 <button onClick={() => { setNewTaskDraft({type: 'general', title: '', time: '', address: '', steps: []}); setScreen('addTaskForm'); }} 
+                    className="h-40 bg-white rounded-3xl p-6 flex flex-col items-center justify-center gap-4 shadow-lg border-2 border-indigo-100 active:scale-95 transition-all">
+                    <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-purple-600"><Icon name="List" size={32} /></div>
+                    <span className="text-2xl font-bold text-slate-700">Czynność domowa</span>
+                 </button>
+              </div>
+           </div>
+        );
+     }
+     
+     if (screen === 'addTaskForm') {
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('addTaskType')}><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Wpisz szczegóły</h1>
+              </div>
+              <div className="p-4 space-y-6 flex-1 overflow-y-auto">
+                 <div>
+                    <label className="block text-slate-500 font-bold mb-2 uppercase text-sm">Nazwa zadania</label>
+                    <input type="text" value={newTaskDraft.title} onChange={e => setNewTaskDraft({...newTaskDraft, title: e.target.value})} 
+                        className="w-full h-16 px-4 rounded-2xl border-2 border-slate-200 text-xl font-bold" placeholder="Np. Spacer do parku" />
+                 </div>
+                 
+                 <div>
+                    <label className="block text-slate-500 font-bold mb-2 uppercase text-sm">Godzina</label>
+                    <input type="time" value={newTaskDraft.time} onChange={e => setNewTaskDraft({...newTaskDraft, time: e.target.value})} 
+                        className="w-full h-16 px-4 rounded-2xl border-2 border-slate-200 text-xl font-bold" />
+                 </div>
+                 
+                 {newTaskDraft.type === 'spacer' && (
+                     <div>
+                        <label className="block text-slate-500 font-bold mb-2 uppercase text-sm">Adres (gdzie idziesz?)</label>
+                        <input type="text" value={newTaskDraft.address} onChange={e => setNewTaskDraft({...newTaskDraft, address: e.target.value})} 
+                            className="w-full h-16 px-4 rounded-2xl border-2 border-slate-200 text-lg font-bold" placeholder="Ulica, numer..." />
+                     </div>
+                 )}
+                 
+                 {newTaskDraft.type === 'general' && (
+                     <div>
+                        <label className="block text-slate-500 font-bold mb-2 uppercase text-sm">Kroki (opcjonalne)</label>
+                        <div className="flex gap-2 mb-3">
+                           <input type="text" value={tempStep} onChange={e => setTempStep(e.target.value)} 
+                                className="flex-1 h-14 px-4 rounded-xl border-2 border-slate-200" placeholder="Dodaj krok..." />
+                           <button onClick={() => { if(tempStep) { setNewTaskDraft({...newTaskDraft, steps: [...newTaskDraft.steps, tempStep]}); setTempStep(''); } }} 
+                                className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 font-bold text-2xl">+</button>
+                        </div>
+                        <div className="space-y-2">
+                           {newTaskDraft.steps.map((s, i) => (
+                              <div key={i} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3">
+                                 <div className="w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center text-xs font-bold text-indigo-600">{i+1}</div>
+                                 <span className="font-medium">{s}</span>
+                              </div>
+                           ))}
+                        </div>
+                     </div>
+                 )}
+              </div>
+              
+              <div className="p-4 bg-white border-t border-slate-100">
+                 <Button onClick={handleSaveNewTask} variant="green" className="w-full h-16 text-xl" disabled={!newTaskDraft.title || !newTaskDraft.time}>
+                    ZAPISZ ZADANIE
+                 </Button>
+              </div>
+           </div>
+        );
+     }
+
+     // 4. PLAN DNIA
      if (screen === 'taskList') {
         const total = tasks.length;
         const done = tasks.filter(t => t.done).length;
@@ -866,8 +1049,8 @@
               <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 shadow-xl text-white">
                  <div className="flex justify-between items-center mb-1">
                     <h1 className="text-2xl font-black">Plan dnia</h1>
-                    <button onClick={() => speak('Lista zadań. Masz ' + (total-done) + ' zadań do zrobienia.')} className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center icon-audio">
-                        <Icon name="Volume2" size={24} />
+                    <button onClick={() => setScreen('addTaskType')} className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-white hover:bg-white/30 transition-colors">
+                        <Icon name="Plus" size={24} />
                     </button>
                  </div>
                  <p className="text-blue-100 text-sm">Środa, 18 grudnia</p>
@@ -932,13 +1115,13 @@
            </div>
         );
      }
-
+     
      // 5. SZCZEGÓŁY ZADANIA
      if (screen === 'wardTask') {
         const t = tasks.find(task => task.id === selectedTaskId) || currentTask || tasks[0];
         if (!t) return <div className="p-10 text-center">Brak zadania</div>;
 
-        const isNavigationTask = t.type === 'spacer' || t.type === 'zakupy';
+        const isNavigationTask = t.type === 'spacer' || t.type === 'zakupy' || t.address;
         const taskBoughtItems = boughtItems[t.id] || {};
         const allItemsBought = t.shoppingList?.length > 0 && t.shoppingList.every(item => taskBoughtItems[item.id]);
 
@@ -1015,9 +1198,10 @@
                             </div>
                             <div className="space-y-2">
                                 {t.shoppingList.map(item => {
-                                    const isBought = taskBoughtItems[item.id];
+                                    // Fix 18: Używamy globalBought
+                                    const isBought = globalBought[item.id];
                                     return (
-                                        <button key={item.id} onClick={() => toggleBoughtItem(t.id, item.id)} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all border-2 ${isBought ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-100'}`}>
+                                        <button key={item.id} onClick={() => toggleBoughtItem(item.id)} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all border-2 ${isBought ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-100'}`}>
                                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isBought ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'}`}>{isBought && <Icon name="Check" size={18} strokeWidth={3} />}</div>
                                             <div className={`flex-1 text-left ${isBought ? 'line-through opacity-60' : ''}`}><span className="font-semibold text-slate-800">{item.name}</span> <span className="ml-2 text-sm text-slate-500">{item.quantity}</span></div>
                                         </button>
@@ -1054,14 +1238,14 @@
 
                 {/* Panel akcji */}
                 <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent max-w-md mx-auto space-y-2">
-                    <button onClick={() => markDone(t.id)} className="w-full h-14 rounded-2xl font-black text-lg flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-emerald-400 to-teal-500 text-white">
+                    <button onClick={() => markDone(t.id)} className="w-full h-14 rounded-2xl font-black text-lg flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-emerald-400 to-teal-500 text-white solid">
                         <Icon name="Check" size={26} strokeWidth={3} /> ZROBIONE
                     </button>
                     <div className="flex gap-2">
-                        <button onClick={handlePostpone} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all bg-gradient-to-r from-amber-400 to-orange-500 text-amber-900">
+                        <button onClick={handlePostpone} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all bg-gradient-to-r from-amber-400 to-orange-500 text-amber-900 solid">
                             <Icon name="Clock" size={20} /> PÓŹNIEJ
                         </button>
-                        <button onClick={() => setScreen('sos')} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-rose-500 to-red-600 text-white">
+                        <button onClick={() => setScreen('sos')} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-rose-500 to-red-600 text-white solid btn-sos">
                             <Icon name="AlertTriangle" size={20} /> SOS
                         </button>
                     </div>
@@ -1095,8 +1279,11 @@
            <div className="min-h-screen bg-rose-50 p-4 flex flex-col max-w-md mx-auto">
               <div className="bg-rose-600 -mx-4 -mt-4 p-6 text-center rounded-b-3xl mb-6 shadow-lg"><h1 className="text-3xl font-black text-white flex items-center justify-center gap-2"><Icon name="AlertTriangle" size={40} /> SOS</h1></div>
               <div className="flex-1 space-y-4">
-                 <button className="w-full h-36 bg-orange-500 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>alert('Lokalizacja wysłana')}><Icon name="MapPin" size={48} /><span className="text-2xl font-bold">ZGUBIŁEM SIĘ</span></button>
+                 <button className="w-full h-36 bg-orange-500 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>startNavigation(homeAddress)}><Icon name="MapPin" size={48} /><span className="text-2xl font-bold">ZGUBIŁEM SIĘ</span></button>
                  <button className="w-full h-36 bg-rose-600 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>alert('Dzwonię...')}><Icon name="Phone" size={48} /><span className="text-2xl font-bold">POMOC!</span></button>
+                 <button className="w-full h-24 bg-blue-600 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>alert('Łączę wideo...')}>
+                    <div className="flex items-center gap-2"><Icon name="Video" size={32} /><span className="text-xl font-bold">WIDEO ROZMOWA</span></div>
+                 </button>
               </div>
               <Button variant="gray" className="h-14 text-lg mt-4" onClick={() => setScreen('wardHome')}>Anuluj</Button>
            </div>
@@ -1143,6 +1330,12 @@
                  <div><h1 className="font-bold text-lg">Konfiguracja</h1><p className="text-indigo-200 text-sm">Jan Kowalski</p></div>
               </div>
               <div className="space-y-4">
+                 <div>
+                    <div className="text-sm font-bold text-slate-500 uppercase mb-2 pl-2 flex items-center gap-2"><Icon name="MapPin" size={16} /> Adres domowy (SOS)</div>
+                    <div className="bg-white rounded-xl shadow-sm p-4">
+                       <input type="text" value={homeAddress} onChange={(e) => setHomeAddress(e.target.value)} className="w-full h-12 px-3 rounded-lg border border-slate-200" placeholder="Wpisz adres domowy..." />
+                    </div>
+                 </div>
                  <div>
                     <div className="text-sm font-bold text-slate-500 uppercase mb-2 pl-2 flex items-center gap-2"><Icon name="Accessibility" size={16} /> Profil dostępności</div>
                     <div className="bg-white rounded-xl shadow-sm overflow-hidden space-y-px">
