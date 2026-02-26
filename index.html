@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pomocna Dlon</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+  <style>
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; user-select: none; }
+    .animate-pulse-soft { animation: pulse-soft 2s infinite; }
+    @keyframes pulse-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    ::-webkit-scrollbar { width: 0px; background: transparent; }
+    
+    /* --- STYLE DLA WYSOKIEGO KONTRASTU --- */
+    .hc-mode { background-color: #000000 !important; color: #fbbf24 !important; }
+    .hc-mode div, .hc-mode section, .hc-mode header, .hc-mode footer, .hc-mode article {
+        background-image: none !important;
+        background-color: #000000 !important;
+        border-color: #fbbf24 !important;
+    }
+    .hc-mode h1, .hc-mode h2, .hc-mode p, .hc-mode span, .hc-mode div { color: #fbbf24 !important; }
+    .hc-mode .text-slate-500, .hc-mode .text-slate-600, .hc-mode .text-slate-400, .hc-mode .text-blue-100 { color: #fbbf24 !important; opacity: 1 !important; }
+    
+    /* Skalowanie czcionek w trybie HC */
+    .hc-mode .text-xs { font-size: 1rem !important; line-height: 1.5rem !important; font-weight: bold !important; }
+    .hc-mode .text-sm { font-size: 1.125rem !important; line-height: 1.75rem !important; font-weight: bold !important; }
+    .hc-mode .text-base { font-size: 1.25rem !important; line-height: 1.75rem !important; }
+    .hc-mode .text-lg { font-size: 1.5rem !important; font-weight: bold !important; }
+    
+    /* Przyciski w HC */
+    .hc-mode button { border: 3px solid #fbbf24 !important; background-color: #000000 !important; color: #fbbf24 !important; box-shadow: none !important; }
+    .hc-mode button.solid { background-color: #fbbf24 !important; color: #000000 !important; } 
+    
+    .hc-mode .icon-audio svg { width: 40px !important; height: 40px !important; }
+    .hc-mode .progress-track { border: 2px solid #fbbf24 !important; background: black !important; }
+    .hc-mode .progress-fill { background-color: #fbbf24 !important; }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<div id="error-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#fee2e2; padding:20px; z-index:9999;">
+    <h1 class="text-xl font-bold text-red-800">Wystąpił błąd krytyczny</h1>
+    <p class="text-red-700 mb-4">Spróbuj odświeżyć aplikację.</p>
+    <button onclick="window.location.reload()" class="px-6 py-3 bg-red-600 text-white rounded-xl font-bold shadow-lg">Odśwież</button>
+    <pre id="error-msg" class="text-xs text-red-500 mt-4 overflow-auto"></pre>
+</div>
+<script>
+    window.onerror = function(msg, url, line) {
+        document.getElementById('error-overlay').style.display = 'block';
+        document.getElementById('error-msg').innerText = msg + "\nLinia: " + line;
+    };
+</script>
+
+<script type="text/babel">
+  const { useState, useEffect, useMemo } = React;
+
+  // --- 1. IKONY ---
+  const ICONS = {
+    Clock: <g><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></g>,
+    Calendar: <g><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></g>,
+    Check: <polyline points="20 6 9 17 4 12" />,
+    AlertTriangle: <g><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM12 9v4m0 4h.01" /></g>,
+    ChevronLeft: <path d="m15 18-6-6 6-6" />,
+    ChevronRight: <path d="m9 18 6-6-6-6" />,
+    ShoppingCart: <g><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></g>,
+    ChefHat: <g><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 9.08 0A5.11 5.11 0 0 1 18.59 6a4 4 0 0 1 1.41 7.87h-14Z" /><path d="M6 17h12" /><path d="M6 17a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H6" /><path d="M18 17a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h0" /></g>,
+    Bot: <g><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></g>,
+    Volume2: <g><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></g>,
+    Plus: <g><path d="M5 12h14" /><path d="M12 5v14" /></g>,
+    User: <g><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></g>,
+    Settings: <g><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></g>,
+    Grid: <g><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></g>,
+    List: <g><line x1="8" x2="21" y1="6" y2="6" /><line x1="8" x2="21" y1="12" y2="12" /><line x1="8" x2="21" y1="18" y2="18" /><line x1="3" x2="3.01" y1="6" y2="6" /><line x1="3" x2="3.01" y1="12" y2="12" /><line x1="3" x2="3.01" y1="18" y2="18" /></g>,
+    Phone: <g><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></g>,
+    MapPin: <g><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></g>,
+    Sun: <g><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="M4.93 4.93l1.41 1.41" /><path d="M17.66 17.66l1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="M6.34 17.66l-1.41 1.41" /><path d="M19.07 4.93l-1.41 1.41" /></g>,
+    Pill: <g><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></g>,
+    Utensils: <g><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></g>,
+    ShowerHead: <g><path d="M4 4v5" /><path d="M4 14v7" /><path d="M4 9h10a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5H9" /><path d="M13 16v5" /><path d="M16 16v5" /></g>,
+    Camera: <g><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></g>,
+    EyeOff: <g><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7c2.347 0 4.514-.805 6.28-2.18" /><line x1="2" x2="22" y1="2" y2="22" /></g>,
+    EarOff: <g><path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.57.92-2.52 2.04-3.46" /><path d="M6 8.5c0-1.8 1.46-3.26 3.26-3.26" /><path d="M12.92 5.61A6.5 6.5 0 1 1 14.71 16" /><line x1="2" x2="22" y1="2" y2="22" /></g>,
+    BookOpen: <g><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></g>,
+    Hand: <g><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></g>,
+    Accessibility: <g><circle cx="16" cy="4" r="1" /><path d="m18 19 1-7-6 1" /><path d="m5 8 3-3 5.5 3-2.36 4.5" /><path d="M8 19l2-7 1.95 2" /><path d="M13.41 12.59a2.26 2.26 0 0 0-1.28.18l-1.63.88a2 2 0 0 0-.69 2.81l1 1.7a2 2 0 0 0 2.8.69l3.5-2" /><circle cx="12" cy="12" r="10" /></g>,
+    MessageCircle: <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z" />,
+    Edit: <g><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" /></g>,
+    Lightbulb: <g><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></g>,
+    List: <g><line x1="8" x2="21" y1="6" y2="6" /><line x1="8" x2="21" y1="12" y2="12" /><line x1="8" x2="21" y1="18" y2="18" /><line x1="3" x2="3.01" y1="6" y2="6" /><line x1="3" x2="3.01" y1="12" y2="12" /><line x1="3" x2="3.01" y1="18" y2="18" /></g>
+  };
+
+  function Icon({ name, size = 24, className = "" }) {
+    return (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {ICONS[name] || ICONS['AlertTriangle']}
+      </svg>
+    );
+  }
+
+  // --- KOMPONENTY UI ---
+  const Button = ({ children, onClick, variant = 'solid', className = '', disabled=false }) => {
+     let styles = "bg-slate-900 text-white";
+     if(variant === 'outline') styles = "bg-white border-2 border-slate-200 text-slate-800";
+     if(variant === 'green') styles = "bg-emerald-500 text-white shadow-emerald-200 shadow-lg border-b-4 border-emerald-600";
+     if(variant === 'red') styles = "bg-rose-600 text-white shadow-rose-200 shadow-lg border-b-4 border-rose-700";
+     if(variant === 'blue') styles = "bg-blue-100 text-blue-700";
+     if(variant === 'purple') styles = "bg-purple-100 text-purple-700";
+     if(variant === 'yellow') styles = "bg-amber-400 text-amber-900 shadow-md";
+     if(variant === 'gray') styles = "bg-slate-200 text-slate-700";
+     
+     if(disabled) styles = "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none border-b-0";
+
+     return (
+        <button disabled={disabled} onClick={onClick} className={`rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform ${styles} ${className} solid`}>
+           {children}
+        </button>
+     );
+  };
+
+  const Toggle = ({ label, checked, onChange, icon }) => (
+     <button onClick={() => onChange(!checked)} className="w-full flex items-center justify-between p-4 bg-white rounded-xl border border-slate-100 shadow-sm active:opacity-80">
+        <div className="flex items-center gap-3">
+            {icon && <div className="text-slate-500">{icon}</div>}
+            <span className="font-medium text-slate-700">{label}</span>
+        </div>
+        <div className={`w-12 h-7 rounded-full p-1 transition-colors ${checked ? 'bg-emerald-500' : 'bg-slate-200'}`}>
+            <div className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
+        </div>
+     </button>
+  );
+
+  function speak(text) {
+     if(!window.speechSynthesis) return;
+     window.speechSynthesis.cancel();
+     const processedText = text.replace(/\./g, '... ').replace(/,/g, ', ');
+     const u = new SpeechSynthesisUtterance(processedText);
+     u.lang = "pl-PL";
+     u.rate = 0.85; 
+     window.speechSynthesis.speak(u);
+  }
+
+  // --- ALGORYTM WIZUALIZACJI PIENIĘDZY ---
+  const getMoneyBreakdown = (amount) => {
+      let target = 0;
+      if (amount <= 4.50) target = 5;
+      else if (amount <= 9.50) target = 10;
+      else target = Math.ceil(amount / 10) * 10 + 5;
+
+      const denominations = [200, 100, 50, 20, 10, 5, 2, 1];
+      let remaining = target;
+      const breakdown = [];
+      denominations.forEach(denom => {
+          while (remaining >= denom) { breakdown.push(denom); remaining -= denom; }
+      });
+      return { total: target, items: breakdown };
+  };
+
+  // --- DANE (ZADANIA i PRZEPISY) ---
+  const wardsData = [
+     { id: 1, name: 'Jan Kowalski', status: 'active', task: 'Weź leki', avatar: 'J' },
+     { id: 2, name: 'Anna Nowak', status: 'idle', task: 'Czas wolny', avatar: 'A' },
+     { id: 3, name: 'Piotr Wiśniewski', status: 'warning', task: 'Śniadanie', avatar: 'P' }
+  ];
+
+  // Baza zadań
+  const INITIAL_TASKS = [
+    { id: 1, title: 'Weź leki', time: '08:00', icon: 'Pill', done: false, steps: ['Znajdź pudełko', 'Weź 1 tabletkę', 'Popij wodą'], type: 'leki', medications: [{name: 'Acard', count: 1}, {name: 'Metformin', count: 2}], videoUrl: 'https://example.com/leki-instrukcja' },
+    { id: 2, title: 'Śniadanie', time: '09:00', icon: 'Utensils', done: false, steps: ['Umyj ręce', 'Zjedz kanapkę', 'Wypij herbatę'], type: 'sniadanie', videoUrl: 'https://example.com/sniadanie-instrukcja' },
+    { id: 3, title: 'Kąpiel', time: '10:00', icon: 'ShowerHead', done: false, steps: ['Przygotuj ręcznik', 'Odkręć wodę', 'Umyj się mydłem', 'Spłucz się wodą', 'Wytrzyj się ręcznikiem'], type: 'kapiel', videoUrl: 'https://example.com/kapiel-instrukcja' },
+    { id: 4, title: 'Spacer', time: '12:00', icon: 'Sun', done: false, steps: [], type: 'spacer', address: 'Park Miejski, ul. Parkowa 1, Warszawa' },
+    { id: 5, title: 'Zakupy', time: '14:00', icon: 'ShoppingCart', done: false, steps: [], type: 'zakupy', address: 'Biedronka, ul. Handlowa 10, Warszawa', shoppingList: [
+      { id: 101, name: 'Chleb', quantity: '1 szt.', storeLabel: 'Bochenek', estimatedPricePLN: 5.00 },
+      { id: 102, name: 'Mleko', quantity: '2 litry', storeLabel: '2x Karton', estimatedPricePLN: 9.00 },
+      { id: 103, name: 'Masło', quantity: '1 kostka', storeLabel: 'Kostka 200g', estimatedPricePLN: 7.50 },
+      { id: 104, name: 'Jajka', quantity: '10 szt.', storeLabel: 'Opakowanie', estimatedPricePLN: 12.00 },
+      { id: 105, name: 'Ser żółty', quantity: '20 dkg', storeLabel: 'Paczka 200g', estimatedPricePLN: 8.50 },
+    ]},
+  ];
+
+  // PRZEPISY (Rozdzielone ilości: Przepis vs Sklep)
+  const RECIPES_DATA = [
+        {
+          id: 'r1',
+          name: 'Jajecznica',
+          mealType: 'BREAKFAST',
+          time: '15 min',
+          difficulty: 'Łatwe',
+          preparationTimeMinutes: 15,
+          estimatedCostPLN: 19.50, // 12 + 7.50
+          photoFinishedDish: '🥚',
+          equipment: [{ id: 'eq_pan', name: 'Patelnia', photo: '🍳', storageLocation: 'PANTRY' }],
+          ingredients: [
+            { id: 'i_eggs', name: 'Jajka', quantity: '3 sztuki', storeLabel: 'Opakowanie 10 szt.', photo: '🥚', estimatedPricePLN: 12.00, storageLocation: 'FRIDGE' },
+            { id: 'i_butter', name: 'Masło', quantity: 'mały kawałek', storeLabel: 'Kostka 200g', photo: '🧈', estimatedPricePLN: 7.50, storageLocation: 'FRIDGE' }
+          ],
+          steps: [
+            { instruction: 'Połóż telefon w bezpiecznym miejscu.', photo: '📱' },
+            { instruction: 'Postaw patelnię na kuchence.', photo: '🍳' },
+            { instruction: 'Włącz mały ogień.', photo: '🔘', warningType: 'ELECTRICAL' },
+            { instruction: 'Rozbij 3 jajka na patelnię.', photo: '🥚', warningType: 'HOT' },
+            { instruction: 'Mieszaj powoli.', photo: '🥄', timerSeconds: 10, warningType: 'HOT' },
+            { instruction: 'Wyłącz palnik.', photo: '⛔', warningType: 'ELECTRICAL', criticalOff: true }
+          ]
+        },
+        {
+          id: 'r2',
+          name: 'Płatki z mlekiem',
+          mealType: 'BREAKFAST',
+          time: '5 min',
+          difficulty: 'Bardzo łatwe',
+          preparationTimeMinutes: 5,
+          estimatedCostPLN: 14.50,
+          photoFinishedDish: '🥣',
+          equipment: [{ id: 'eq_bowl', name: 'Miska', photo: '🥣', storageLocation: 'PANTRY' }],
+          ingredients: [
+            { id: 'i_cereal', name: 'Płatki', quantity: '1 miska', storeLabel: 'Paczka 500g', photo: '🌾', estimatedPricePLN: 10.00, storageLocation: 'PANTRY' },
+            { id: 'i_milk', name: 'Mleko', quantity: '1 szklanka', storeLabel: 'Karton 1L', photo: '🥛', estimatedPricePLN: 4.50, storageLocation: 'FRIDGE' }
+          ],
+          steps: [
+            { instruction: 'Weź miskę.', photo: '🥣' },
+            { instruction: 'Wsyp płatki.', photo: '🌾' },
+            { instruction: 'Wlej mleko.', photo: '🥛' },
+            { instruction: 'Gotowe.', photo: '✅' }
+          ]
+        },
+        {
+          id: 'r3',
+          name: 'Makaron z sosem',
+          mealType: 'LUNCH',
+          time: '30 min',
+          difficulty: 'Średnie',
+          preparationTimeMinutes: 30,
+          estimatedCostPLN: 15.50,
+          photoFinishedDish: '🍝',
+          equipment: [{ id: 'eq_pot', name: 'Garnek', photo: '🍲', storageLocation: 'PANTRY' }],
+          ingredients: [
+            { id: 'i_pasta', name: 'Makaron', quantity: '1 porcja', storeLabel: 'Paczka 500g', photo: '🍝', estimatedPricePLN: 6.50, storageLocation: 'PANTRY' },
+            { id: 'i_sauce', name: 'Sos pomidorowy', quantity: 'pół słoika', storeLabel: 'Słoik 500g', photo: '🍅', estimatedPricePLN: 9.00, storageLocation: 'PANTRY' }
+          ],
+          steps: [
+            { instruction: 'Nalej wody do garnka.', photo: '🚰' },
+            { instruction: 'Włącz kuchenkę.', photo: '🔘', warningType: 'ELECTRICAL' },
+            { instruction: 'Czekaj aż woda zawrze.', photo: '⏱️', timerSeconds: 15, warningType: 'HOT' },
+            { instruction: 'Wrzuć makaron.', photo: '🍝', warningType: 'HOT' },
+            { instruction: 'Wyłącz kuchenkę.', photo: '⛔', warningType: 'ELECTRICAL', criticalOff: true }
+          ]
+        },
+        {
+          id: 'r5',
+          name: 'Kanapka z serem',
+          mealType: 'DINNER',
+          time: '10 min',
+          difficulty: 'Łatwe',
+          preparationTimeMinutes: 10,
+          estimatedCostPLN: 13.50,
+          photoFinishedDish: '🥪',
+          equipment: [{ id: 'eq_plate', name: 'Talerz', photo: '🍽️', storageLocation: 'PANTRY' }],
+          ingredients: [
+            { id: 'i_bread', name: 'Chleb', quantity: '2 kromki', storeLabel: 'Bochenek', photo: '🍞', estimatedPricePLN: 5.00, storageLocation: 'PANTRY' },
+            { id: 'i_cheese', name: 'Ser żółty', quantity: '2 plastry', storeLabel: 'Opakowanie 150g', photo: '🧀', estimatedPricePLN: 8.50, storageLocation: 'FRIDGE' }
+          ],
+          steps: [
+            { instruction: 'Połóż chleb na talerzu.', photo: '🍞' },
+            { instruction: 'Połóż ser na chlebie.', photo: '🧀' },
+            { instruction: 'Gotowe.', photo: '✅' }
+          ]
+        }
+  ];
+
+  const MEAL_TYPES = [
+        { key: 'BREAKFAST', label: 'ŚNIADANIE', emoji: '🌅' },
+        { key: 'LUNCH', label: 'OBIAD', emoji: '☀️' },
+        { key: 'DINNER', label: 'KOLACJA', emoji: '🌙' }
+  ];
+
+  // --- GŁÓWNA APLIKACJA ---
+  function App() {
+     // --- STANY ---
+     const [screen, setScreen] = useState('roleSelect');
+     const [wardId, setWardId] = useState(null);
+     const [selectedTaskId, setSelectedTaskId] = useState(null); 
+     
+     // KONFIGURACJA OPIEKUNA (DOSTĘPNOŚĆ)
+     const [config, setConfig] = useState({ 
+        showOther: true, 
+        showList: true,
+        visionLimit: false, 
+        hearingLimit: false,
+        readingLimit: false,
+        motorLimit: false
+     });
+
+     // Aplikowanie trybu wysokiego kontrastu do BODY
+     useEffect(() => {
+        const isCaregiver = screen.startsWith('caregiver');
+        if (config.visionLimit && !isCaregiver) {
+            document.body.classList.add('hc-mode');
+        } else {
+            document.body.classList.remove('hc-mode');
+        }
+     }, [config.visionLimit, screen]);
+
+     const [tasks, setTasks] = useState(INITIAL_TASKS);
+     const currentTask = tasks.find(t => !t.done);
+
+     // --- WSPARCIE DLA ZADAŃ ---
+     const [homeAddress] = useState('ul. Kwiatowa 15, Warszawa');
+     const [postponedTasks, setPostponedTasks] = useState({});
+     const [showVideo, setShowVideo] = useState(false);
+     const [currentTime, setCurrentTime] = useState(Date.now());
+     const [boughtItems, setBoughtItems] = useState({});
+
+     useEffect(() => {
+        const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
+        return () => clearInterval(interval);
+     }, []);
+
+     // --- STAN MODUŁU GOTOWANIA/ZAKUPÓW ---
+     const [cookState, setCookState] = useState({
+        mealType: null,
+        recipeId: null,
+        checkIndex: 0,
+        have: {}, 
+        shoppingChecked: {},
+        stepIndex: 0,
+        manualItems: [] 
+     });
+
+     const [shoppingInputText, setShoppingInputText] = useState('');
+     const [cookTimerRemaining, setCookTimerRemaining] = useState(0);
+     const [safetyHold, setSafetyHold] = useState({ holding: false, pct: 0 });
+
+     // --- HELPERS (DEFINIOWANE PRZED UŻYCIEM) ---
+     
+     const markDone = (id) => {
+        const targetId = id || currentTask?.id;
+        if(targetId) {
+           setTasks(prev => prev.map(t => t.id === targetId ? {...t, done: true} : t));
+           setScreen('success');
+        }
+     };
+
+     const goCook = (patch) => setCookState(prev => ({...prev, ...patch}));
+     
+     const selectedRecipe = useMemo(() => RECIPES_DATA.find(r => r.id === cookState.recipeId) || null, [cookState.recipeId]);
+     
+     const checkItems = useMemo(() => {
+        if(!selectedRecipe) return [];
+        const equipment = (selectedRecipe.equipment || []).map(e => ({...e, kind:'equipment'}));
+        const ingredients = (selectedRecipe.ingredients || []).map(i => ({...i, kind:'ingredient'}));
+        return [...equipment, ...ingredients];
+     }, [selectedRecipe]);
+
+     // SYNCHRONIZACJA Z ZADANIEM "ZAKUPY"
+     const missingList = useMemo(() => {
+        const manual = cookState.manualItems || [];
+        
+        // 1. Pobierz produkty z zadania "Zakupy" z harmonogramu (jeśli nie wykonane)
+        const dailyShoppingTask = tasks.find(t => t.type === 'zakupy' && !t.done);
+        const dailyItems = dailyShoppingTask 
+            ? dailyShoppingTask.shoppingList.map(i => ({
+                id: `daily_${i.id}`, 
+                name: i.name, 
+                quantity: i.quantity, 
+                storeLabel: i.storeLabel || i.quantity, 
+                estimatedPricePLN: i.estimatedPricePLN || 0,
+                photo: '🛒', 
+                daily: true 
+              })) 
+            : [];
+
+        if(!selectedRecipe) return [...manual, ...dailyItems];
+        
+        const autoMissing = selectedRecipe.ingredients.filter(i => cookState.have[i.id] === false);
+        return [...autoMissing, ...manual, ...dailyItems];
+     }, [selectedRecipe, cookState.have, cookState.manualItems, tasks]);
+
+     const totalShoppingCost = useMemo(() => {
+        return missingList.reduce((acc, item) => acc + (item.estimatedPricePLN || 0), 0);
+     }, [missingList]);
+
+     // --- EFFECTS ---
+     useEffect(() => {
+        if(cookTimerRemaining > 0) {
+            const t = setTimeout(() => setCookTimerRemaining(prev => prev - 1), 1000);
+            return () => clearTimeout(t);
+        }
+     }, [cookTimerRemaining]);
+
+     useEffect(() => {
+        if(config.readingLimit) {
+            if(screen === 'wardHome') speak(currentTask ? `Teraz: ${currentTask.title}` : 'Czas wolny');
+            if(screen === 'taskList') speak('Twój plan dnia');
+            if(screen === 'cookMealType') speak('Wybierz porę posiłku');
+            if(screen === 'sos') speak('Ekran pomocy SOS');
+        }
+     }, [screen, config.readingLimit, currentTask]);
+
+     useEffect(() => {
+        let t;
+        if(screen === 'cookSafetyOff' && safetyHold.holding) {
+            if(safetyHold.pct < 100) {
+                t = setTimeout(() => setSafetyHold(prev => ({...prev, pct: prev.pct + 2})), 50);
+            } else {
+                setSafetyHold({ holding: false, pct: 0 });
+                const nextIndex = cookState.stepIndex + 1;
+                if (selectedRecipe && nextIndex < selectedRecipe.steps.length) {
+                    goCook({ stepIndex: nextIndex });
+                    setScreen('cookStep');
+                } else {
+                    setScreen('cookSuccess');
+                }
+            }
+        } else {
+            setSafetyHold(prev => ({...prev, pct: 0}));
+        }
+        return () => clearTimeout(t);
+     }, [screen, safetyHold.holding, safetyHold.pct, selectedRecipe, cookState.stepIndex]);
+
+     // --- HANDLERS ---
+     const handleCheckItem = (hasItem) => {
+        const item = checkItems[cookState.checkIndex];
+        if(!item) return;
+        const nextHave = { ...cookState.have, [item.id]: hasItem };
+        
+        if(item.kind === 'equipment' && !hasItem) {
+           goCook({ have: nextHave });
+           setScreen('cookNeedEquipment');
+           return;
+        }
+
+        if (cookState.checkIndex >= checkItems.length - 1) {
+            goCook({ have: nextHave });
+            const missingRecipeItems = selectedRecipe.ingredients.filter(i => nextHave[i.id] === false);
+            if (missingRecipeItems.length > 0 || missingList.length > 0) {
+                setScreen('cookMoney');
+            } else {
+                if(selectedRecipe.steps[0].timerSeconds) setCookTimerRemaining(selectedRecipe.steps[0].timerSeconds);
+                setScreen('cookStep');
+            }
+        } else {
+            goCook({ have: nextHave, checkIndex: cookState.checkIndex + 1 });
+        }
+     };
+
+     const handleEquipmentReady = () => {
+         if (cookState.checkIndex >= checkItems.length - 1) {
+             const missingRecipeItems = selectedRecipe.ingredients.filter(i => cookState.have[i.id] === false);
+             if (missingRecipeItems.length > 0) setScreen('cookMoney');
+             else setScreen('cookStep');
+         } else {
+             goCook({ checkIndex: cookState.checkIndex + 1 });
+             setScreen('cookCheck');
+         }
+     };
+
+     const handleAddShopItem = () => {
+        if(!shoppingInputText.trim()) return;
+        const newItem = { id: 'm_' + Date.now(), name: shoppingInputText, photo: '📝', quantity: 'Własne', manual: true };
+        setCookState(prev => ({ ...prev, manualItems: [...prev.manualItems, newItem] }));
+        setShoppingInputText('');
+     };
+
+     const handleToggleShopItem = (id) => {
+        const next = { ...cookState.shoppingChecked, [id]: !cookState.shoppingChecked[id] };
+        goCook({ shoppingChecked: next });
+     };
+     
+     const toggleBoughtItem = (taskId, itemId) => {
+         setBoughtItems(prev => ({
+             ...prev,
+             [taskId]: {
+                 ...(prev[taskId] || {}),
+                 [itemId]: !prev[taskId]?.[itemId]
+             }
+         }));
+     };
+
+     const handlePostpone = (taskId) => {
+         const id = taskId || currentTask?.id;
+         const endTime = Date.now() + 15 * 60 * 1000;
+         setPostponedTasks(prev => ({...prev, [id]: endTime}));
+         speak('Zadanie odłożone na 15 minut');
+         setScreen('taskList');
+     };
+
+     const openVideo = (url) => {
+         setShowVideo(true);
+         speak('Odtwarzam film instruktażowy');
+     };
+
+     // --- RENDEROWANIE ---
+
+     // 1. WYBÓR ROLI (Start)
+     if (screen === 'roleSelect') {
+        return (
+           <div className="min-h-screen flex flex-col items-center justify-center p-6 space-y-4 max-w-md mx-auto">
+              <h1 className="text-2xl font-bold text-slate-700 mb-4">Kto używa aplikacji?</h1>
+              <Button onClick={() => setScreen('wardHome')} className="w-full h-32 text-2xl rounded-3xl bg-indigo-600">
+                 <Icon name="User" size={40} /> PODOPIECZNY
+              </Button>
+              <Button variant="outline" onClick={() => setScreen('caregiverHome')} className="w-full h-20 text-xl rounded-3xl">
+                 <Icon name="Settings" /> OPIEKUN
+              </Button>
+           </div>
+        );
+     }
+
+     // 2. DOM PODOPIECZNEGO
+     if (screen === 'wardHome') {
+        return (
+           <div className="min-h-screen flex flex-col bg-slate-50 max-w-md mx-auto">
+              <div className="pt-6 pb-2 text-center">
+                 <div className="text-slate-400 text-sm font-bold uppercase tracking-widest">Teraz</div>
+                 <div className="text-3xl font-black text-slate-800 flex justify-center items-center gap-2 mt-1">
+                    <Icon name="Clock" size={28} className="text-slate-300" /> 08:00
+                 </div>
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                 {currentTask ? (
+                    <>
+                       <div className="w-48 h-48 rounded-[3rem] bg-blue-100 text-blue-600 flex items-center justify-center mb-4 shadow-xl animate-pulse-soft">
+                          <Icon name={currentTask.icon} size={90} />
+                       </div>
+                       <h2 className="text-3xl font-black text-slate-900 mb-1">{currentTask.title}</h2>
+                       <p className="text-xl text-slate-500 mb-6">godzina {currentTask.time}</p>
+                       <button onClick={() => speak(currentTask.title)} className="flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-700 px-6 py-3 rounded-full mb-6 transition-colors font-bold">
+                          <Icon name="Volume2" size={24} /> Przeczytaj
+                       </button>
+                       <Button variant="green" onClick={() => markDone(currentTask.id)} className="w-full h-20 text-2xl rounded-3xl shadow-lg mb-3">
+                          <Icon name="Check" size={36} strokeWidth={4} /> ZROBIONE
+                       </Button>
+                    </>
+                 ) : (
+                    <div className="text-center"><h2 className="text-2xl font-bold text-slate-800">Czas wolny!</h2></div>
+                 )}
+              </div>
+              <div className="p-4 grid grid-cols-2 gap-3">
+                 <Button variant="gray" className="h-14 text-lg rounded-2xl" onClick={() => setScreen('other')}><Icon name="Grid" /> Inne opcje</Button>
+                 <Button variant="blue" className="h-14 text-lg rounded-2xl" onClick={() => setScreen('taskList')}><Icon name="List" /> Plan dnia</Button>
+                 <Button variant="red" className="col-span-2 h-14 text-xl rounded-2xl" onClick={() => setScreen('sos')}><Icon name="AlertTriangle" /> SOS</Button>
+              </div>
+           </div>
+        );
+     }
+
+     if (screen === 'other') {
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('wardHome')}><Icon name="ChevronLeft" size={24} /></button>
+                 <h1 className="text-xl font-bold">Inne opcje</h1>
+              </div>
+              <div className="p-4 grid grid-cols-2 gap-4">
+                 <button onClick={() => { 
+                    setCookState(prev => ({...prev, mealType: null, recipeId: null, checkIndex: 0, stepIndex: 0}));
+                    setScreen('cookShopList'); 
+                 }} className="bg-white p-4 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-sm border-2 border-transparent hover:border-orange-200 active:scale-95 transition-all">
+                    <div className="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center"><Icon name="ShoppingCart" size={32} /></div>
+                    <span className="font-bold text-slate-700">ZAKUPY</span>
+                 </button>
+
+                 <button onClick={() => { 
+                    setCookState(prev => ({...prev, mealType: null, recipeId: null, checkIndex: 0, stepIndex: 0}));
+                    setScreen('cookMealType'); 
+                 }} className="bg-white p-4 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-sm border-2 border-transparent hover:border-green-200 active:scale-95 transition-all">
+                    <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center"><Icon name="ChefHat" size={32} /></div>
+                    <span className="font-bold text-slate-700">GOTOWANIE</span>
+                 </button>
+                 
+                 <button onClick={() => window.open('https://gemini.google.com/', '_blank')} className="col-span-2 bg-white p-6 rounded-3xl h-40 flex flex-col items-center justify-center gap-3 shadow-md border-2 border-purple-100 hover:border-purple-300 active:scale-95 transition-all">
+                    <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center"><Icon name="Bot" size={32} /></div>
+                    <div className="text-center">
+                       <div className="text-xl font-bold text-slate-800">ZAPYTAJ</div>
+                       <div className="text-sm text-slate-400">Asystent AI pomoże Ci</div>
+                    </div>
+                 </button>
+              </div>
+           </div>
+        );
+     }
+
+     if (screen === 'cookMealType') {
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-emerald-600 p-4 shadow-md text-white flex items-center gap-3">
+                 <button onClick={() => setScreen('other')} className="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center"><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Wybierz porę posiłku</h1>
+              </div>
+              <div className="p-4 flex flex-col gap-4">
+                 {MEAL_TYPES.map(mt => (
+                   <button key={mt.key} onClick={() => { goCook({ mealType: mt.key }); setScreen('cookRecipeSelect'); }}
+                     className="bg-white p-6 rounded-3xl h-28 flex items-center justify-between shadow-sm border-2 border-transparent active:scale-95 transition-all">
+                     <div className="flex items-center gap-4"><div className="text-4xl">{mt.emoji}</div><div className="text-2xl font-extrabold text-slate-800">{mt.label}</div></div>
+                     <Icon name="ChevronRight" className="text-slate-300" />
+                   </button>
+                 ))}
+              </div>
+           </div>
+        );
+     }
+
+     if (screen === 'cookRecipeSelect') {
+        const filtered = RECIPES_DATA.filter(r => r.mealType === cookState.mealType);
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-emerald-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('cookMealType')}><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Wybierz przepis</h1>
+              </div>
+              <div className="p-4 space-y-3">
+                 {filtered.map(r => (
+                   <button key={r.id} onClick={() => { goCook({ recipeId: r.id, checkIndex: 0 }); setScreen('cookCheck'); }} 
+                      className="w-full bg-white p-4 rounded-2xl shadow-sm flex items-center gap-4 active:scale-[0.98] transition-all border border-slate-100">
+                     <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center text-4xl">{r.photoFinishedDish}</div>
+                     <div className="flex-1 text-left">
+                       <h2 className="text-xl font-bold text-slate-800">{r.name}</h2>
+                       <div className="flex gap-3 mt-1">
+                         <span className="text-sm text-slate-500 flex items-center gap-1"><Icon name="Clock" size={14} /> {r.time}</span>
+                         <span className="text-sm text-amber-600 font-bold ml-2">💰 {r.estimatedCostPLN.toFixed(2)} zł</span>
+                       </div>
+                     </div>
+                     <Icon name="ChevronRight" className="text-slate-300" />
+                   </button>
+                 ))}
+              </div>
+           </div>
+        );
+     }
+
+     if (screen === 'cookCheck') {
+        const item = checkItems[cookState.checkIndex];
+        if (!item) return <div className="p-10 text-center">Ładowanie...</div>;
+
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-emerald-600 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('cookRecipeSelect')}><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Sprawdź kuchnię</h1>
+              </div>
+              <div className="p-4 flex-1 flex flex-col">
+                 <div className="bg-white rounded-3xl p-6 shadow-sm flex-1 flex flex-col justify-center items-center text-center mb-4">
+                    <div className="text-sm font-bold text-slate-400 uppercase mb-4 tracking-widest">{item.storageLocation === 'FRIDGE' ? '🧊 W LODÓWCE' : '🗄️ W SZAFCE'}</div>
+                    <div className="text-8xl mb-6">{item.photo}</div>
+                    <div className="text-3xl font-black text-slate-800">{item.name}</div>
+                    {item.quantity && <div className="text-xl text-slate-500 mt-2">{item.quantity}</div>}
+                 </div>
+                 <div className="grid grid-cols-2 gap-3">
+                    <Button variant="green" className="h-20 text-xl rounded-2xl" onClick={() => handleCheckItem(true)}>✓ MAM</Button>
+                    <Button variant="red" className="h-20 text-xl rounded-2xl" onClick={() => handleCheckItem(false)}>✗ NIE MAM</Button>
+                 </div>
+                 <div className="text-center text-slate-400 text-sm mt-4">Element {cookState.checkIndex + 1} z {checkItems.length}</div>
+              </div>
+           </div>
+        );
+     }
+
+     if (screen === 'cookMoney') {
+         const breakdown = getMoneyBreakdown(totalShoppingCost);
+         return (
+            <div className="min-h-screen bg-amber-50 flex flex-col max-w-md mx-auto">
+               <div className="bg-amber-500 p-4 flex items-center gap-3 shadow-md text-white">
+                  <button onClick={() => setScreen('cookRecipeSelect')}><Icon name="ChevronLeft" /></button>
+                  <h1 className="text-xl font-bold">Weź pieniądze</h1>
+               </div>
+               <div className="p-4 flex-1 flex flex-col gap-4">
+                  <div className="bg-white rounded-3xl p-6 shadow-sm text-center">
+                     <div className="text-sm font-bold text-slate-400 uppercase mb-2">DO ZAPŁATY (Z ZAPASEM)</div>
+                     <div className="text-5xl font-black text-slate-800 mb-6">{breakdown.total} zł</div>
+                     
+                     <div className="flex flex-wrap justify-center gap-3">
+                        {breakdown.items.map((val, idx) => (
+                           <div key={idx} className={`flex items-center justify-center font-bold shadow-sm ${val >= 10 ? 'w-24 h-12 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 rounded-lg' : 'w-12 h-12 rounded-full bg-yellow-100 text-yellow-800 border-2 border-yellow-300'}`}>
+                              {val} zł
+                           </div>
+                        ))}
+                     </div>
+                  </div>
+                  <Button variant="green" className="h-20 text-xl rounded-2xl mt-auto" onClick={() => setScreen('cookShopList')}>
+                     MAM PIENIĄDZE -> SKLEP
+                  </Button>
+               </div>
+            </div>
+         );
+     }
+
+     if (screen === 'cookNeedEquipment') {
+         const item = checkItems[cookState.checkIndex];
+         return (
+             <div className="min-h-screen bg-amber-50 flex flex-col max-w-md mx-auto">
+                 <div className="bg-amber-500 p-4 text-white font-bold text-xl text-center">Przygotuj sprzęt</div>
+                 <div className="p-4 flex-1 flex flex-col justify-center text-center">
+                     <div className="text-8xl mb-4">{item?.photo}</div>
+                     <h2 className="text-2xl font-black text-slate-800 mb-2">{item?.name}</h2>
+                     <p className="text-lg text-slate-600 mb-8">Musisz to znaleźć i umyć zanim zaczniesz.</p>
+                     <Button variant="green" className="h-20 text-xl" onClick={handleEquipmentReady}>OK, GOTOWE</Button>
+                 </div>
+             </div>
+         );
+     }
+
+     if (screen === 'cookShopList') {
+        const recipeMissingItems = missingList.filter(i => !i.manual && !i.daily);
+        const recipeDone = recipeMissingItems.every(i => cookState.shoppingChecked[i.id]);
+
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              <div className="bg-orange-500 p-4 flex items-center gap-3 shadow-md text-white">
+                 <button onClick={() => setScreen('other')}><Icon name="ChevronLeft" /></button>
+                 <h1 className="text-xl font-bold">Lista zakupów</h1>
+              </div>
+
+              <div className="p-4 bg-orange-50 border-b border-orange-100 flex gap-2">
+                 <input 
+                    type="text" value={shoppingInputText} onChange={(e) => setShoppingInputText(e.target.value)}
+                    placeholder="Co jeszcze kupić?" 
+                    className="flex-1 h-12 px-4 rounded-xl border-2 border-orange-200 focus:outline-none focus:border-orange-500 font-bold text-slate-700"
+                 />
+                 <Button variant="green" className="px-4 h-12 rounded-xl" onClick={handleAddShopItem}><Icon name="Plus" /></Button>
+              </div>
+
+              <div className="p-4 flex-1 overflow-y-auto space-y-3">
+                 {missingList.length === 0 ? (
+                    <div className="text-center py-10 text-slate-400">Pusta lista zakupów.<br/>Dodaj coś lub wybierz przepis.</div>
+                 ) : (
+                    missingList.map(item => {
+                        const isChecked = !!cookState.shoppingChecked[item.id];
+                        return (
+                            <div key={item.id} onClick={() => handleToggleShopItem(item.id)}
+                                className={`p-4 rounded-2xl border-2 flex items-center gap-4 transition-all cursor-pointer ${isChecked ? 'bg-emerald-50 border-emerald-200 opacity-60' : 'bg-white border-white shadow-sm'}`}>
+                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${isChecked ? 'bg-emerald-100' : 'bg-slate-100'}`}>
+                                    {isChecked ? '✓' : item.photo}
+                                </div>
+                                <div className="flex-1">
+                                    <div className={`text-lg font-bold ${isChecked ? 'text-emerald-700 line-through' : 'text-slate-800'}`}>{item.name}</div>
+                                    <div className="text-sm text-slate-500">{item.storeLabel || item.quantity}</div>
+                                    {item.estimatedPricePLN > 0 && !isChecked && <div className="text-xs text-emerald-600 font-bold mt-1">ok. {item.estimatedPricePLN.toFixed(2)} zł</div>}
+                                </div>
+                            </div>
+                        );
+                    })
+                 )}
+              </div>
+
+              {selectedRecipe && (
+                  <div className="p-4 bg-white border-t border-slate-100">
+                      {totalShoppingCost > 0 && <div className="text-center text-sm font-bold text-slate-500 mb-2">Szacowany koszt braków: ok. {totalShoppingCost.toFixed(2)} zł</div>}
+                      <Button disabled={!recipeDone} variant="green" className="w-full h-16 text-xl rounded-2xl" onClick={() => {
+                          if(selectedRecipe.steps[0].timerSeconds) setCookTimerRemaining(selectedRecipe.steps[0].timerSeconds);
+                          setScreen('cookStep');
+                      }}>
+                          {recipeDone ? 'WRACAM I GOTUJĘ' : 'KUP SKŁADNIKI DANIA'}
+                      </Button>
+                      {!recipeDone && <div className="text-center text-xs text-red-500 mt-2 font-bold">Kup składniki do przepisu aby kontynuować</div>}
+                  </div>
+              )}
+           </div>
+        );
+     }
+
+     if (screen === 'cookStep') {
+         const step = selectedRecipe?.steps[cookState.stepIndex];
+         if (!step) return null; 
+
+         const total = selectedRecipe.steps.length;
+         const progress = Math.round(((cookState.stepIndex + 1) / total) * 10);
+         let warnStyle = null, warnText = null;
+         if(step.warningType === 'HOT') { warnStyle = "bg-rose-100 text-rose-800 border-rose-200"; warnText = "🔥 UWAGA: GORĄCE!"; }
+         if(step.warningType === 'ELECTRICAL') { warnStyle = "bg-amber-100 text-amber-800 border-amber-200"; warnText = "⚡ UWAGA: PRĄD!"; }
+         if(step.warningType === 'SHARP') { warnStyle = "bg-slate-200 text-slate-800 border-slate-300"; warnText = "🔪 UWAGA: OSTRE!"; }
+         const isCritical = step.criticalOff;
+         const headerColor = isCritical ? 'bg-rose-600' : 'bg-emerald-600';
+
+         const handleNext = () => {
+             if(isCritical) setScreen('cookSafetyOff');
+             else if (cookState.stepIndex < total - 1) {
+                 const nextStep = selectedRecipe.steps[cookState.stepIndex + 1];
+                 setCookTimerRemaining(nextStep.timerSeconds || 0);
+                 goCook({ stepIndex: cookState.stepIndex + 1 });
+             } else setScreen('cookSuccess');
+         };
+
+         return (
+            <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+               <div className={`${headerColor} p-4 flex items-center justify-between shadow-md text-white transition-colors duration-500`}>
+                  <button onClick={() => setScreen('cookShopList')} className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"><Icon name="ChevronLeft" /></button>
+                  <div className="text-center">
+                     <div className="text-xs font-bold opacity-80 uppercase tracking-widest">KROK {cookState.stepIndex + 1} z {total}</div>
+                     <div className="text-[10px] opacity-60 tracking-widest">{'■'.repeat(progress)}{'□'.repeat(10 - progress)}</div>
+                  </div>
+                  <button onClick={() => speak(step.instruction)} className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center shadow-lg icon-audio"><Icon name="Volume2" size={20} /></button>
+               </div>
+               <div className="p-4 flex-1 flex flex-col gap-4">
+                  <div className={`bg-white rounded-3xl p-6 shadow-sm flex-1 flex flex-col items-center text-center ${isCritical ? 'border-4 border-rose-400' : ''}`}>
+                     <div className={`w-full h-48 rounded-3xl flex items-center justify-center mb-6 text-9xl ${isCritical ? 'bg-rose-50' : 'bg-emerald-50'}`}>{step.photo}</div>
+                     {warnText && <div className={`px-4 py-2 rounded-xl font-black border-2 mb-4 animate-pulse ${warnStyle}`}>{warnText}</div>}
+                     <div className="flex-1 flex items-center justify-center"><div className="text-2xl font-black text-slate-800 leading-tight">{step.instruction}</div></div>
+                     {cookTimerRemaining > 0 && (
+                        <div className="mt-6 w-full bg-blue-50 border-2 border-blue-200 rounded-2xl p-4">
+                           <div className="text-xs font-bold text-blue-600 mb-1 uppercase">⏱️ Czekaj</div>
+                           <div className="text-5xl font-black text-blue-800 tabular-nums">00:{String(cookTimerRemaining).padStart(2, '0')}</div>
+                        </div>
+                     )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                     <Button variant="outline" className="h-20 text-xl rounded-2xl" onClick={() => { if(cookState.stepIndex > 0) goCook({ stepIndex: cookState.stepIndex - 1 }); }} disabled={cookState.stepIndex === 0}>← WSTECZ</Button>
+                     <Button variant={isCritical ? 'red' : 'green'} className="h-20 text-xl rounded-2xl" onClick={handleNext} disabled={cookTimerRemaining > 0}>{isCritical ? 'WYŁĄCZ!' : 'DALEJ →'}</Button>
+                  </div>
+               </div>
+            </div>
+         );
+     }
+
+     if (screen === 'cookSafetyOff') {
+         return (
+            <div className="min-h-screen bg-rose-50 flex flex-col max-w-md mx-auto">
+               <div className="bg-rose-600 p-4 text-white text-center shadow-lg z-10"><h1 className="text-2xl font-black">BEZPIECZEŃSTWO</h1></div>
+               <div className="flex-1 p-6 flex flex-col items-center justify-center text-center gap-6">
+                  <div className="text-9xl">⛔</div>
+                  <div><h2 className="text-3xl font-black text-slate-900 mb-2">Wyłącz kuchenkę!</h2><p className="text-xl text-slate-600">Przytrzymaj przycisk przez 3 sekundy, żeby potwierdzić.</p></div>
+                  <button className="w-full h-32 rounded-3xl bg-rose-600 text-white font-black text-2xl shadow-xl active:scale-95 transition-transform relative overflow-hidden mt-4"
+                     onMouseDown={() => setSafetyHold({holding: true, pct: 0})} onMouseUp={() => setSafetyHold({holding: false, pct: 0})}
+                     onTouchStart={() => setSafetyHold({holding: true, pct: 0})} onTouchEnd={() => setSafetyHold({holding: false, pct: 0})}>
+                     <div className="absolute left-0 top-0 h-full bg-rose-800 opacity-50 transition-all duration-75 ease-linear" style={{ width: safetyHold.pct + '%' }}></div>
+                     <div className="relative z-10">PRZYTRZYMAJ</div>
+                  </button>
+               </div>
+            </div>
+         );
+     }
+
+     if (screen === 'cookSuccess') {
+        return (
+           <div className="min-h-screen bg-emerald-50 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+              <div className="w-40 h-40 bg-emerald-500 rounded-full flex items-center justify-center text-white mb-6 shadow-xl animate-bounce"><span className="text-7xl">🎉</span></div>
+              <h1 className="text-4xl font-black text-emerald-700 mb-2">GRATULACJE!</h1>
+              <p className="text-xl text-emerald-600 mb-10">Ugotowałeś pyszny posiłek.</p>
+              
+              <Button variant="blue" className="w-full h-20 text-2xl rounded-3xl mb-4" onClick={() => alert('Otwieram aparat...')}>
+                 <Icon name="Camera" size={32} /> ZRÓB ZDJĘCIE
+              </Button>
+
+              <Button variant="green" className="w-full h-20 text-2xl rounded-3xl" onClick={() => setScreen('wardHome')}>
+                 WRÓĆ DO MENU
+              </Button>
+           </div>
+        );
+     }
+
+     // 4. PLAN DNIA (ZMODYFIKOWANY Z PASKIEM POSTĘPU)
+     if (screen === 'taskList') {
+        const total = tasks.length;
+        const done = tasks.filter(t => t.done).length;
+        const percent = total > 0 ? (done / total) * 100 : 0;
+
+        return (
+           <div className="min-h-screen bg-slate-50 flex flex-col max-w-md mx-auto">
+              {/* Nagłówek zgodnie ze specyfikacją */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 shadow-xl text-white">
+                 <div className="flex justify-between items-center mb-1">
+                    <h1 className="text-2xl font-black">Plan dnia</h1>
+                    <button onClick={() => speak('Lista zadań. Masz ' + (total-done) + ' zadań do zrobienia.')} className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center icon-audio">
+                        <Icon name="Volume2" size={24} />
+                    </button>
+                 </div>
+                 <p className="text-blue-100 text-sm">Środa, 18 grudnia</p>
+              </div>
+
+              {/* Pasek postępu */}
+              <div className="px-4 pt-2 pb-2 -mt-4">
+                 <div className="bg-white rounded-3xl p-4 shadow-lg flex items-center gap-4">
+                    <div className="flex-1 h-7 bg-slate-200 rounded-full overflow-hidden shadow-inner progress-track">
+                       <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500 progress-fill" style={{width: `${percent}%`}}></div>
+                    </div>
+                    <div className="text-3xl font-black text-emerald-600">{done}/{total}</div>
+                 </div>
+              </div>
+
+              {/* Lista zadań */}
+              <div className="p-4 space-y-3 overflow-y-auto pb-20">
+                 {tasks.filter(t => !t.done).map(t => (
+                    <div key={t.id} onClick={() => { setSelectedTaskId(t.id); setScreen('wardTask'); }} className={`flex items-center gap-4 p-4 rounded-3xl shadow-md transition-all relative border-2 ${!t.done && t.id === currentTask?.id ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white border-transparent' : 'bg-white border-slate-100 text-slate-800'}`}>
+                       
+                       {/* Ikona */}
+                       <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${t.done ? 'bg-green-100 text-green-600' : (!t.done && t.id === currentTask?.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500')}`}>
+                          {t.done ? <Icon name="Check" size={32} /> : <Icon name={t.icon} size={32} />}
+                       </div>
+                       
+                       {/* Treść */}
+                       <div className="flex-1">
+                          <div className="font-bold text-xl">{t.title}</div>
+                          <div className={`flex items-center gap-2 mt-1 ${!t.done && t.id === currentTask?.id ? 'text-blue-100' : 'text-slate-500'}`}>
+                             <Icon name="Clock" size={16} /> <span className="font-bold">{t.time}</span>
+                          </div>
+                       </div>
+
+                       {/* Audio */}
+                       <button onClick={(e) => { e.stopPropagation(); speak(t.title + ', godzina ' + t.time) }} className={`w-10 h-10 rounded-xl flex items-center justify-center ${!t.done && t.id === currentTask?.id ? 'bg-white/20 text-white' : 'bg-purple-50 text-purple-600'} icon-audio`}>
+                          <Icon name="Volume2" size={20} />
+                       </button>
+
+                       {!t.done && t.id === currentTask?.id && <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-400 text-yellow-900 text-xs font-black px-4 py-1 rounded-full shadow-md border border-yellow-200">⭐ TERAZ</div>}
+                    </div>
+                 ))}
+                 {tasks.filter(t => !t.done).length === 0 && (
+                    <div className="bg-green-100 p-8 rounded-3xl text-center border-2 border-green-200">
+                        <div className="text-6xl mb-4">🎉</div>
+                        <div className="text-2xl font-black text-green-800">Brawo!</div>
+                        <div className="text-green-700">Wszystkie zadania wykonane</div>
+                    </div>
+                 )}
+              </div>
+
+              {/* Panel akcji dół */}
+              <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent max-w-md mx-auto">
+                 <div className="flex gap-2">
+                    <button onClick={() => setScreen('wardHome')} className="flex-1 h-14 bg-slate-200 rounded-2xl font-bold text-slate-700 flex items-center justify-center gap-2 active:scale-95 shadow-md">
+                       <Icon name="ChevronLeft" /> POWRÓT
+                    </button>
+                    <button onClick={() => setScreen('sos')} className="flex-1 h-14 bg-rose-600 rounded-2xl font-bold text-white flex items-center justify-center gap-2 active:scale-95 shadow-lg border-b-4 border-rose-800">
+                       <Icon name="AlertTriangle" /> SOS
+                    </button>
+                 </div>
+              </div>
+           </div>
+        );
+     }
+
+     // 5. SZCZEGÓŁY ZADANIA
+     if (screen === 'wardTask') {
+        const t = tasks.find(task => task.id === selectedTaskId) || currentTask || tasks[0];
+        if (!t) return <div className="p-10 text-center">Brak zadania</div>;
+
+        const isNavigationTask = t.type === 'spacer' || t.type === 'zakupy';
+        const taskBoughtItems = boughtItems[t.id] || {};
+        const allItemsBought = t.shoppingList?.length > 0 && t.shoppingList.every(item => taskBoughtItems[item.id]);
+
+        const toggleBoughtItem = (taskId, itemId) => {
+            setBoughtItems(prev => ({
+                ...prev,
+                [taskId]: {
+                    ...(prev[taskId] || {}),
+                    [itemId]: !prev[taskId]?.[itemId]
+                }
+            }));
+        };
+
+        const handlePostpone = () => {
+            const endTime = Date.now() + 15 * 60 * 1000;
+            setPostponedTasks(prev => ({...prev, [t.id]: endTime}));
+            speak('Zadanie odłożone na 15 minut');
+            setScreen('taskList');
+        };
+
+        const startNavigation = () => {
+            speak(`Uruchamiam nawigację do: ${t.address}`);
+            const encodedDestination = encodeURIComponent(t.address);
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${encodedDestination}&travelmode=walking`;
+            window.open(url, '_blank');
+        };
+
+        const openVideo = () => {
+            setShowVideo(true);
+            speak('Odtwarzam film instruktażowy');
+        };
+
+        return (
+            <div className="min-h-screen flex flex-col max-w-md mx-auto bg-slate-50">
+                {showVideo && t.videoUrl && (
+                    <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-4">
+                        <div className="w-full max-w-md">
+                            <video src={t.videoUrl} controls autoPlay className="w-full rounded-2xl shadow-2xl" onEnded={() => setShowVideo(false)} onError={() => { alert('Film instruktażowy: ' + t.videoUrl); setShowVideo(false); }} />
+                            <button onClick={() => setShowVideo(false)} className="mt-4 w-full py-4 rounded-2xl font-bold text-lg bg-white/20 text-white">Zamknij</button>
+                        </div>
+                    </div>
+                )}
+
+                <header className="pt-4 pb-6 px-4 text-center rounded-b-[2rem] shadow-xl bg-gradient-to-r from-blue-600 to-indigo-600 relative overflow-hidden">
+                    <div className="relative z-10 flex items-center justify-center gap-4 text-white">
+                        <div className="w-24 h-24 rounded-2xl flex items-center justify-center shadow-xl border border-white/30 bg-white/20 backdrop-blur-sm">
+                            <Icon name={t.icon} size={48} />
+                        </div>
+                        <div className="text-left">
+                            <h1 className="text-2xl font-black tracking-tight">{t.title}</h1>
+                            <p className="text-base font-medium flex items-center gap-2 text-blue-100"><Icon name="Clock" size={16} /> {t.time}</p>
+                        </div>
+                    </div>
+                </header>
+
+                <div className="flex-1 px-4 py-3 space-y-3 overflow-y-auto pb-32">
+                    {/* Sekcja nawigacji */}
+                    {isNavigationTask && (
+                        <div className="bg-white rounded-2xl p-4 shadow-lg border border-slate-100">
+                            <div className="flex items-center gap-2 font-bold text-xs uppercase text-slate-500 mb-2"><Icon name="MapPin" size={16} /> Cel podróży</div>
+                            <p className="text-lg font-bold mb-3 text-slate-800">{t.address}</p>
+                            <button onClick={startNavigation} className="w-full py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-blue-500 to-indigo-600 text-white">
+                                <Icon name="Navigation" size={28} /> PROWADŹ
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Lista zakupów w zadaniu */}
+                    {t.type === 'zakupy' && t.shoppingList && (
+                        <div className="bg-white rounded-2xl p-4 shadow-lg border border-slate-100">
+                            <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center gap-2 font-bold text-xs uppercase text-slate-500"><Icon name="ShoppingCart" size={16} /> Lista zakupów</div>
+                                <button onClick={() => speak("Lista zakupów: " + t.shoppingList.map(i => i.name).join(", "))} className="flex items-center gap-1 font-bold text-xs px-2 py-1 rounded-lg text-purple-600 bg-purple-50 icon-audio"><Icon name="Volume2" size={14} /> Przeczytaj</button>
+                            </div>
+                            <div className="space-y-2">
+                                {t.shoppingList.map(item => {
+                                    const isBought = taskBoughtItems[item.id];
+                                    return (
+                                        <button key={item.id} onClick={() => toggleBoughtItem(t.id, item.id)} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all border-2 ${isBought ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-100'}`}>
+                                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isBought ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'}`}>{isBought && <Icon name="Check" size={18} strokeWidth={3} />}</div>
+                                            <div className={`flex-1 text-left ${isBought ? 'line-through opacity-60' : ''}`}><span className="font-semibold text-slate-800">{item.name}</span> <span className="ml-2 text-sm text-slate-500">{item.quantity}</span></div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Kroki zadania */}
+                    {t.steps && t.steps.length > 0 && (
+                        <div className="bg-white rounded-2xl p-4 shadow-lg border border-slate-100">
+                            <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center gap-2 font-bold text-xs uppercase text-slate-500"><Icon name="List" size={14} /> Jak to zrobić</div>
+                                <button onClick={() => speak(t.steps.join('. '))} className="flex items-center gap-1 font-bold text-xs px-2 py-1 rounded-lg text-purple-600 bg-purple-50 icon-audio"><Icon name="Volume2" size={14} /> Przeczytaj</button>
+                            </div>
+                            <div className="space-y-2">
+                                {t.steps.map((step, i) => (
+                                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                        <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm bg-blue-100 text-blue-600">{i + 1}</div>
+                                        <span className="text-lg font-semibold text-slate-800 flex-1">{step}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {t.videoUrl && (
+                        <button onClick={openVideo} className="w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-fuchsia-500 to-pink-600 text-white">
+                            <Icon name="Lightbulb" size={24} /> POKAŻ JAK TO ZROBIĆ
+                        </button>
+                    )}
+                </div>
+
+                {/* Panel akcji */}
+                <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent max-w-md mx-auto space-y-2">
+                    <button onClick={() => markDone(t.id)} className="w-full h-14 rounded-2xl font-black text-lg flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-emerald-400 to-teal-500 text-white">
+                        <Icon name="Check" size={26} strokeWidth={3} /> ZROBIONE
+                    </button>
+                    <div className="flex gap-2">
+                        <button onClick={handlePostpone} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all bg-gradient-to-r from-amber-400 to-orange-500 text-amber-900">
+                            <Icon name="Clock" size={20} /> PÓŹNIEJ
+                        </button>
+                        <button onClick={() => setScreen('sos')} className="flex-1 h-12 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all bg-gradient-to-r from-rose-500 to-red-600 text-white">
+                            <Icon name="AlertTriangle" size={20} /> SOS
+                        </button>
+                    </div>
+                    <button onClick={() => setScreen('taskList')} className="w-full h-10 rounded-xl font-bold text-base flex items-center justify-center gap-2 active:scale-95 transition-all bg-slate-200 text-slate-600">
+                        <Icon name="ChevronLeft" size={20} /> POWRÓT
+                    </button>
+                </div>
+            </div>
+        );
+     }
+
+     // --- EKRAN SUKCESU ---
+     if (screen === 'success') {
+       return (
+          <div className="min-h-screen bg-green-50 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+             <div className="w-40 h-40 bg-green-500 rounded-full flex items-center justify-center text-white mb-6 shadow-xl animate-bounce">
+                <Icon name="Check" size={64} strokeWidth={4} />
+             </div>
+             <h1 className="text-3xl font-black text-green-700 mb-2">ŚWIETNIE!</h1>
+             <p className="text-xl text-green-600 mb-8">Zadanie wykonane.</p>
+             <Button variant="blue" onClick={() => setScreen('wardHome')} className="w-full h-16 text-xl rounded-2xl">
+                OK, ROZUMIEM
+             </Button>
+          </div>
+       );
+     }
+
+     // 5. SOS
+     if (screen === 'sos') {
+        return (
+           <div className="min-h-screen bg-rose-50 p-4 flex flex-col max-w-md mx-auto">
+              <div className="bg-rose-600 -mx-4 -mt-4 p-6 text-center rounded-b-3xl mb-6 shadow-lg"><h1 className="text-3xl font-black text-white flex items-center justify-center gap-2"><Icon name="AlertTriangle" size={40} /> SOS</h1></div>
+              <div className="flex-1 space-y-4">
+                 <button className="w-full h-36 bg-orange-500 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>alert('Lokalizacja wysłana')}><Icon name="MapPin" size={48} /><span className="text-2xl font-bold">ZGUBIŁEM SIĘ</span></button>
+                 <button className="w-full h-36 bg-rose-600 text-white rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" onClick={()=>alert('Dzwonię...')}><Icon name="Phone" size={48} /><span className="text-2xl font-bold">POMOC!</span></button>
+              </div>
+              <Button variant="gray" className="h-14 text-lg mt-4" onClick={() => setScreen('wardHome')}>Anuluj</Button>
+           </div>
+        );
+     }
+
+     // 6. PANEL OPIEKUNA - LISTA
+     if (screen === 'caregiverHome') {
+        return (
+           <div className="min-h-screen bg-slate-100 p-4 max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center justify-between shadow-md text-white rounded-2xl mb-4"><div><h1 className="font-bold text-lg">Panel Opiekuna</h1><p className="text-indigo-200 text-sm">Wybierz podopiecznego</p></div><Icon name="Settings" /></div>
+              <div className="space-y-3">{wardsData.map((w) => (<button key={w.id} onClick={() => { setWardId(w.id); setScreen('caregiverWard'); }} className="w-full bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3 active:scale-[0.98] transition-transform"><div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${w.status === 'active' ? 'bg-green-500' : 'bg-slate-400'}`}>{w.avatar}</div><div className="flex-1 text-left"><div className="font-bold text-slate-900">{w.name}</div></div><Icon name="ChevronRight" size={20} className="text-slate-300" /></button>))}</div>
+              <div className="mt-8 text-center"><button onClick={() => setScreen('roleSelect')} className="text-slate-400 underline text-sm">Wróć do wyboru roli</button></div>
+           </div>
+        );
+     }
+
+     // 7. PANEL OPIEKUNA - PODOPIECZNY
+     if (screen === 'caregiverWard') {
+        const ward = wardsData.find(w => w.id === wardId) || wardsData[0];
+        return (
+           <div className="min-h-screen bg-slate-100 p-4 max-w-md mx-auto flex flex-col">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white rounded-2xl mb-4">
+                 <button onClick={() => setScreen('caregiverHome')}><Icon name="ChevronLeft" /></button>
+                 <div className="flex-1"><h1 className="font-bold text-lg">{ward.name}</h1><div className="flex items-center gap-1 text-green-300 text-xs"><div className="w-2 h-2 bg-green-400 rounded-full"></div> Aktywny</div></div>
+                 <button onClick={() => setScreen('caregiverConfig')}><Icon name="Settings" /></button>
+              </div>
+              <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
+                 <div className="bg-blue-50 rounded-xl p-3 mb-3 border border-blue-100"><div className="text-xs font-bold text-blue-600 mb-1">AKTUALNE ZADANIE</div><div className="flex items-center gap-3"><div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600"><Icon name="Pill" size={20} /></div><div><div className="font-bold text-slate-800">Weź leki</div><div className="text-xs text-slate-500">8:00 • Oczekuje</div></div></div></div>
+                 <div className="text-xs font-bold text-slate-400 mb-2">DZISIEJSZE ZADANIA</div>
+                 <div className="space-y-2 opacity-60">{tasks.map(t => (<div key={t.id} className="flex items-center gap-2 p-2 bg-slate-50 rounded-lg"><Icon name={t.icon} size={16} className="text-slate-500" /><span className="text-sm text-slate-700 flex-1">{t.title}</span><span className="text-xs text-slate-400">{t.time}</span></div>))}</div>
+              </div>
+              <Button onClick={() => setScreen('caregiverConfig')} className="w-full h-14 bg-indigo-600 text-white rounded-xl"><Icon name="Settings" /> Pełna konfiguracja</Button>
+           </div>
+        );
+     }
+
+     // 8. PANEL OPIEKUNA - KONFIGURACJA
+     if (screen === 'caregiverConfig') {
+        return (
+           <div className="min-h-screen bg-slate-100 p-4 max-w-md mx-auto">
+              <div className="bg-indigo-600 p-4 flex items-center gap-3 shadow-md text-white rounded-2xl mb-4">
+                 <button onClick={() => setScreen('caregiverWard')}><Icon name="ChevronLeft" /></button>
+                 <div><h1 className="font-bold text-lg">Konfiguracja</h1><p className="text-indigo-200 text-sm">Jan Kowalski</p></div>
+              </div>
+              <div className="space-y-4">
+                 <div>
+                    <div className="text-sm font-bold text-slate-500 uppercase mb-2 pl-2 flex items-center gap-2"><Icon name="Accessibility" size={16} /> Profil dostępności</div>
+                    <div className="bg-white rounded-xl shadow-sm overflow-hidden space-y-px">
+                        <Toggle label="Ograniczenia wzroku (Kontrast)" checked={config.visionLimit} onChange={(v) => setConfig({...config, visionLimit: v})} icon={<Icon name="EyeOff" size={18} className="text-amber-500" />} />
+                        <Toggle label="Problemy ze słuchem" checked={config.hearingLimit} onChange={(v) => setConfig({...config, hearingLimit: v})} icon={<Icon name="EarOff" size={18} className="text-blue-500" />} />
+                        <Toggle label="Nie potrafi czytać (Lektor)" checked={config.readingLimit} onChange={(v) => setConfig({...config, readingLimit: v})} icon={<Icon name="BookOpen" size={18} className="text-purple-500" />} />
+                        <Toggle label="Ograniczenia motoryczne" checked={config.motorLimit} onChange={(v) => setConfig({...config, motorLimit: v})} icon={<Icon name="Hand" size={18} className="text-rose-500" />} />
+                    </div>
+                 </div>
+              </div>
+           </div>
+        );
+     }
+
+     return <div>Ładowanie...</div>;
+  }
+
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(<App />);
+</script>
+</body>
+</html>
